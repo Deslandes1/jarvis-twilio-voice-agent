@@ -39,7 +39,7 @@
             z-index: 10;
         }
         
-        .logo-area h1 { color: var(--primary); font-size: 22px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+        .logo-area h1 { color: var(--primary); font-size: 20px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
         
         .status-area { display: flex; align-items: center; gap: 10px; font-size: 14px; }
         .dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--danger); }
@@ -48,8 +48,8 @@
         main { 
             display: flex; 
             flex: 1; 
-            padding: 20px; 
-            gap: 20px; 
+            padding: 15px; 
+            gap: 15px; 
             max-width: 1400px; 
             margin: 0 auto; 
             width: 100%; 
@@ -68,40 +68,54 @@
             overflow: hidden;
         }
 
-        .video-container {
+        /* Video Grid */
+        .video-grid {
             flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+            padding: 10px;
             background: #000;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            overflow-y: auto;
+            align-content: center;
         }
 
-        #main-video {
+        .video-wrapper {
+            position: relative;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+        }
+
+        .video-wrapper video {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: none;
         }
 
-        #local-video {
+        .video-label {
             position: absolute;
-            bottom: 20px;
-            right: 20px;
-            width: 150px;
-            height: 100px;
-            background: #111;
-            border: 2px solid var(--primary);
-            border-radius: 8px;
-            object-fit: cover;
-            z-index: 5;
-            display: none;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
         }
 
         .no-signal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             color: var(--text-muted);
-            font-size: 18px;
+            font-size: 16px;
             text-align: center;
+            pointer-events: none;
         }
 
         .call-controls {
@@ -138,6 +152,7 @@
         /* --- RIGHT PANEL: Info & Voice Call --- */
         .info-panel { 
             flex: 1; 
+            max-width: 400px;
             background: var(--bg-panel); 
             border: 1px solid var(--border); 
             border-radius: 12px; 
@@ -148,7 +163,7 @@
             overflow-y: auto;
         }
         
-        .info-panel h2 { font-size: 18px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+        .info-panel h2 { font-size: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
         
         .info-card { background: rgba(0,0,0,0.3); border-left: 3px solid var(--primary); padding: 15px; border-radius: 4px; font-size: 14px; line-height: 1.6; color: #ccc;}
         .info-card strong { color: #fff; display: block; margin-bottom: 5px; }
@@ -166,18 +181,19 @@
             border-radius: 8px;
             font-size: 18px;
             font-weight: 800;
-            margin-top: 20px;
+            margin-top: 10px;
             transition: transform 0.2s;
         }
         .voice-call-btn:hover { transform: scale(1.02); }
 
-        footer { text-align: center; padding: 15px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); background: #000; }
+        footer { text-align: center; padding: 10px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); background: #000; }
         footer a { color: var(--primary); text-decoration: none; }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             main { flex-direction: column; padding: 10px; }
-            .video-panel { flex: 1; min-height: 400px; }
-            .info-panel { flex: none; }
+            .video-panel { min-height: 300px; flex: 1; }
+            .info-panel { max-width: 100%; flex: none; }
+            .video-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
         }
     </style>
 </head>
@@ -185,34 +201,32 @@
 
     <header>
         <div class="logo-area">
-            <h1>J.A.R.V.I.S. Video AI</h1>
+            <h1>J.A.R.V.I.S. Video Call</h1>
         </div>
         <div class="status-area">
             <div class="dot" id="status-dot"></div>
-            <span id="status-text">Disconnected</span>
+            <span id="status-text">Waiting to Start</span>
         </div>
     </header>
 
     <main>
         <!-- Left: Video Interface -->
         <div class="video-panel">
-            <div class="video-container">
-                <div class="no-signal" id="no-signal">Camera Offline. Click "Start Video" to connect.</div>
-                <video id="main-video" autoplay playsinline></video>
-                <video id="local-video" autoplay playsinline muted></video>
+            <div class="video-grid" id="video-grid">
+                <div class="no-signal" id="no-signal">Click "Start Video" to turn on your camera.</div>
             </div>
             
             <div class="call-controls">
-                <button class="btn btn-start" onclick="startVideo()">📹 Start Video</button>
+                <button class="btn btn-start" id="start-btn" onclick="startVideo()">📹 Start Video Call</button>
                 <button class="btn btn-end" onclick="endCall()" style="display:none;" id="end-btn">🔴 End Call</button>
             </div>
         </div>
 
         <!-- Right: Info & Voice Call -->
         <div class="info-panel">
-            <h2>Invite Someone</h2>
+            <h2>Invite Others</h2>
             <div class="info-card">
-                <strong>Share this link:</strong>
+                <strong>Copy this link to share via WhatsApp, SMS, or Email:</strong>
                 <div class="invite-box">
                     <input type="text" id="invite-link" readonly value="Loading...">
                     <button class="btn btn-copy" onclick="copyLink()">Copy</button>
@@ -221,8 +235,8 @@
 
             <h2>Voice Only Call</h2>
             <div class="info-card">
-                <strong>Prefer to just talk?</strong>
-                Call my direct Twilio Voice Agent by clicking the button below.
+                <strong>Prefer a standard phone call?</strong>
+                Call the Twilio Voice Agent directly.
             </div>
             <a href="tel:+150947385663" class="voice-call-btn">
                 📞 Call (509)-47385663
@@ -245,114 +259,158 @@
     <script>
         // --- STATE VARIABLES ---
         let peer = null;
-        let currentCall = null;
         let localStream = null;
         let myPeerId = null;
+        let isHost = false;
+        let roomId = null;
 
-        // URL Params for Room ID
+        // For Mesh Network (Multi-user)
+        const activeCalls = {}; // Stores { peerId: callObject }
+
+        // Check URL for Room ID
         const urlParams = new URLSearchParams(window.location.search);
-        let roomId = urlParams.get('room');
+        const urlRoom = urlParams.get('room');
         
-        // If no room ID, we are the host and generate one
-        const isHost = !roomId;
-        if (isHost) {
-            roomId = 'JARVIS-CALL-' + Math.floor(1000 + Math.random() * 9000);
+        if (!urlRoom) {
+            isHost = true;
+            roomId = 'JARVIS-' + Math.floor(1000 + Math.random() * 9000);
             window.history.replaceState(null, null, `?room=${roomId}`);
+            document.querySelector('h1').textContent = 'J.A.R.V.I.S. Host';
         } else {
+            isHost = false;
+            roomId = urlRoom;
             document.querySelector('h1').textContent = 'J.A.R.V.I.S. Guest';
         }
 
         // Set Invite Link
         document.getElementById('invite-link').value = window.location.href;
 
-        // Initialize PeerJS
+        // --- START VIDEO (Fixes Permission Loop) ---
+        async function startVideo() {
+            const startBtn = document.getElementById('start-btn');
+            startBtn.textContent = 'Requesting Camera...';
+            startBtn.disabled = true;
+
+            try {
+                // 1. Request Camera & Mic explicitly
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                
+                // 2. Hide no-signal text
+                document.getElementById('no-signal').style.display = 'none';
+                
+                // 3. Show Local Video
+                addVideoToGrid('local', localStream, 'You (Host/Guest)');
+
+                // 4. Initialize PeerJS
+                initPeer();
+
+                // 5. Update UI
+                startBtn.style.display = 'none';
+                document.getElementById('end-btn').style.display = 'block';
+                document.getElementById('status-text').textContent = 'Camera Active';
+                document.getElementById('status-dot').classList.add('online');
+
+            } catch (err) {
+                console.error("Camera Access Error:", err);
+                alert("Camera access denied. Please check your browser settings and allow camera/microphone access.");
+                startBtn.textContent = '📹 Start Video Call';
+                startBtn.disabled = false;
+            }
+        }
+
+        // --- INITIALIZE PEERJS ---
         function initPeer() {
+            // Host uses the room ID, Guest gets a random ID
             peer = new Peer(isHost ? roomId : undefined, { debug: 2 });
 
             peer.on('open', (id) => {
                 myPeerId = id;
-                document.getElementById('status-dot').classList.add('online');
-                document.getElementById('status-text').textContent = isHost ? `Host (Room: ${id})` : `Connected`;
+                document.getElementById('status-text').textContent = `Connected to Room: ${roomId}`;
                 
-                // If Guest, connect to Host immediately
+                // If Guest, call the Host
                 if (!isHost) {
-                    connectToHost();
+                    connectToPeer(roomId);
                 }
             });
 
             peer.on('error', (err) => {
                 console.error(err);
-                document.getElementById('status-text').textContent = 'Connection Error';
+                alert("Connection error. The room might be full or the host disconnected.");
             });
 
-            // Handle incoming calls (Host receives from Guest)
+            // Handle incoming calls (Host receives from Guest, or Guest receives from another Guest)
             peer.on('call', (call) => {
-                call.answer(localStream); // Answer with our video
-                currentCall = call;
+                call.answer(localStream); // Answer with our stream
+                activeCalls[call.peer] = call;
                 
                 call.on('stream', (remoteStream) => {
-                    showRemoteVideo(remoteStream);
+                    addVideoToGrid(call.peer, remoteStream, `User ${call.peer.substring(0,4)}`);
+                });
+
+                call.on('close', () => {
+                    removeVideoFromGrid(call.peer);
+                    delete activeCalls[call.peer];
                 });
             });
         }
 
-        // Start Video (Host and Guest both click this)
-        async function startVideo() {
-            try {
-                // Get Camera
-                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-                
-                // Show local preview
-                const localVideo = document.getElementById('local-video');
-                localVideo.srcObject = localStream;
-                localVideo.style.display = 'block';
-                
-                // Hide no-signal text
-                document.getElementById('no-signal').style.display = 'none';
-                document.getElementById('end-btn').style.display = 'block';
-                event.target.style.display = 'none';
+        // --- CONNECT TO PEER (MESH NETWORK) ---
+        function connectToPeer(peerId) {
+            if (activeCalls[peerId]) return; // Already connected
 
-                // Init Peer after camera is ready
-                if (!peer) initPeer();
-
-            } catch (err) {
-                alert("Camera access denied. Please allow camera permissions.");
-                console.error(err);
-            }
-        }
-
-        // Guest calls Host
-        function connectToHost() {
-            if (!localStream) {
-                alert("Please click 'Start Video' first.");
-                return;
-            }
-
-            const call = peer.call(roomId, localStream);
-            currentCall = call;
+            const call = peer.call(peerId, localStream);
+            activeCalls[peerId] = call;
 
             call.on('stream', (remoteStream) => {
-                showRemoteVideo(remoteStream);
+                addVideoToGrid(peerId, remoteStream, `User ${peerId.substring(0,4)}`);
+            });
+
+            call.on('close', () => {
+                removeVideoFromGrid(peerId);
+                delete activeCalls[peerId];
             });
         }
 
-        // Display Remote Video
-        function showRemoteVideo(stream) {
-            const mainVideo = document.getElementById('main-video');
-            mainVideo.srcObject = stream;
-            mainVideo.style.display = 'block';
-            document.getElementById('status-text').textContent = 'Connected to Peer';
+        // --- UI VIDEO MANAGEMENT ---
+        function addVideoToGrid(id, stream, label) {
+            // Prevent duplicates
+            if (document.getElementById(`video-${id}`)) return;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'video-wrapper';
+            wrapper.id = `video-${id}`;
+
+            const video = document.createElement('video');
+            video.autoplay = true;
+            video.playsInline = true;
+            video.srcObject = stream;
+            
+            // Mute your own local video to prevent echo
+            if (id === 'local') video.muted = true;
+
+            const nameTag = document.createElement('div');
+            nameTag.className = 'video-label';
+            nameTag.textContent = label;
+
+            wrapper.appendChild(video);
+            wrapper.appendChild(nameTag);
+            document.getElementById('video-grid').appendChild(wrapper);
         }
 
-        // End Call
+        function removeVideoFromGrid(id) {
+            const el = document.getElementById(`video-${id}`);
+            if (el) el.remove();
+        }
+
+        // --- END CALL ---
         function endCall() {
-            if (currentCall) currentCall.close();
             if (localStream) localStream.getTracks().forEach(track => track.stop());
+            Object.values(activeCalls).forEach(call => call.close());
             if (peer) peer.destroy();
             window.location.reload();
         }
 
-        // Copy Invite Link
+        // --- COPY LINK ---
         function copyLink() {
             const input = document.getElementById('invite-link');
             input.select();
