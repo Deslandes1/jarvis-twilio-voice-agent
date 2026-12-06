@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. Voice AI Agent</title>
+    <title>J.A.R.V.I.S. Video & Voice AI</title>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
         :root {
             --primary: #00bcd4;
@@ -26,19 +27,15 @@
             display: flex; 
             flex-direction: column; 
             overflow: hidden; 
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(0, 188, 212, 0.05), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(0, 188, 212, 0.05), transparent 25%);
         }
 
         header { 
-            background-color: rgba(20, 20, 20, 0.9); 
+            background-color: var(--bg-panel); 
             padding: 15px 30px; 
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
             border-bottom: 1px solid var(--border);
-            backdrop-filter: blur(10px);
             z-index: 10;
         }
         
@@ -51,90 +48,136 @@
         main { 
             display: flex; 
             flex: 1; 
-            overflow: hidden; 
             padding: 20px; 
             gap: 20px; 
-            max-width: 1200px; 
+            max-width: 1400px; 
             margin: 0 auto; 
             width: 100%; 
+            overflow: hidden;
         }
 
-        /* --- LEFT PANEL: Robot & Call --- */
-        .call-panel {
-            flex: 1;
+        /* --- LEFT PANEL: Video Call Area --- */
+        .video-panel {
+            flex: 2;
             background: var(--bg-panel);
             border: 1px solid var(--border);
             border-radius: 12px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 20px;
             position: relative;
             overflow: hidden;
         }
 
-        .robot-svg {
-            width: 200px;
-            height: 350px;
-            filter: drop-shadow(0 0 20px rgba(0, 188, 212, 0.3));
-            animation: float 4s ease-in-out infinite;
+        .video-container {
+            flex: 1;
+            background: #000;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+        #main-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
         }
 
-        .call-btn {
-            margin-top: 40px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: #000;
+        #local-video {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 150px;
+            height: 100px;
+            background: #111;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            object-fit: cover;
+            z-index: 5;
+            display: none;
+        }
+
+        .no-signal {
+            color: var(--text-muted);
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .call-controls {
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            background: #111;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            padding: 12px 24px;
             border: none;
-            padding: 15px 40px;
-            font-size: 20px;
-            font-weight: 800;
-            border-radius: 50px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 0 20px rgba(0, 188, 212, 0.4);
-            transition: all 0.3s;
             display: flex;
             align-items: center;
-            gap: 10px;
-            z-index: 10;
-            text-decoration: none;
+            gap: 8px;
+            transition: 0.3s;
         }
 
-        .call-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 30px rgba(0, 188, 212, 0.8);
-        }
+        .btn-start { background: var(--success); color: #fff; }
+        .btn-start:hover { background: #388e3c; }
+        
+        .btn-end { background: var(--danger); color: #fff; }
+        .btn-end:hover { background: #b71c1c; }
 
-        /* --- RIGHT PANEL: Info --- */
+        .btn-copy { background: var(--primary); color: #000; }
+        .btn-copy:hover { background: var(--primary-dark); }
+
+        /* --- RIGHT PANEL: Info & Voice Call --- */
         .info-panel { 
             flex: 1; 
             background: var(--bg-panel); 
             border: 1px solid var(--border); 
             border-radius: 12px; 
-            padding: 30px; 
+            padding: 25px; 
             display: flex; 
             flex-direction: column;
             gap: 20px;
             overflow-y: auto;
         }
         
-        .info-panel h2 { font-size: 18px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .info-panel h2 { font-size: 18px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
         
         .info-card { background: rgba(0,0,0,0.3); border-left: 3px solid var(--primary); padding: 15px; border-radius: 4px; font-size: 14px; line-height: 1.6; color: #ccc;}
         .info-card strong { color: #fff; display: block; margin-bottom: 5px; }
+
+        .invite-box { display: flex; gap: 10px; margin-top: 10px; }
+        .invite-box input { flex: 1; padding: 10px; background: #000; border: 1px solid var(--border); color: var(--primary); border-radius: 4px; font-weight: bold; font-size: 12px; }
+
+        .voice-call-btn {
+            display: block;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #000;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 800;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        .voice-call-btn:hover { transform: scale(1.02); }
 
         footer { text-align: center; padding: 15px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); background: #000; }
         footer a { color: var(--primary); text-decoration: none; }
 
         @media (max-width: 768px) {
             main { flex-direction: column; padding: 10px; }
-            .robot-svg { width: 150px; height: 250px; }
-            .call-btn { padding: 12px 30px; font-size: 18px; }
+            .video-panel { flex: 1; min-height: 400px; }
+            .info-panel { flex: none; }
         }
     </style>
 </head>
@@ -142,79 +185,192 @@
 
     <header>
         <div class="logo-area">
-            <h1>J.A.R.V.I.S. Voice AI</h1>
+            <h1>J.A.R.V.I.S. Video AI</h1>
         </div>
         <div class="status-area">
-            <div class="dot online" id="status-dot"></div>
-            <span id="status-text">Agent Online</span>
+            <div class="dot" id="status-dot"></div>
+            <span id="status-text">Disconnected</span>
         </div>
     </header>
 
     <main>
-        <!-- Left Panel: The Call Action -->
-        <div class="call-panel">
-            <!-- Stylized Robot Graphic -->
-            <svg class="robot-svg" viewBox="0 0 240 400" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="goldBody" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#FFF7D1"/>
-                        <stop offset="35%" stop-color="#FFC72C"/>
-                        <stop offset="78%" stop-color="#D49506"/>
-                        <stop offset="100%" stop-color="#8F5E00"/>
-                    </linearGradient>
-                </defs>
-                <!-- Head -->
-                <rect x="80" y="40" width="80" height="70" rx="15" fill="url(#goldBody)" stroke="#4A2E00" stroke-width="3"/>
-                <rect x="95" y="60" width="50" height="15" rx="5" fill="#0E0B05"/>
-                <rect x="100" y="65" width="10" height="5" rx="2" fill="#00bcd4"/>
-                <rect x="130" y="65" width="10" height="5" rx="2" fill="#00bcd4"/>
-                <!-- Torso -->
-                <rect x="70" y="120" width="100" height="120" rx="15" fill="url(#goldBody)" stroke="#4A2E00" stroke-width="3"/>
-                <!-- Glowing G -->
-                <text x="120" y="190" font-family="Arial Black" font-size="40" fill="#00bcd4" text-anchor="middle" filter="drop-shadow(0 0 10px #00bcd4)">G</text>
-                <!-- Arms -->
-                <rect x="40" y="130" width="20" height="80" rx="10" fill="url(#goldBody)" stroke="#4A2E00" stroke-width="3"/>
-                <rect x="180" y="130" width="20" height="80" rx="10" fill="url(#goldBody)" stroke="#4A2E00" stroke-width="3"/>
-            </svg>
-
-            <!-- Call Button (Updated with direct link) -->
-            <a href="tel:+150947385663" class="call-btn">
-                📞 CALL J.A.R.V.I.S.
-            </a>
-        </div>
-
-        <!-- Right Panel: Instructions & Info -->
-        <div class="info-panel">
-            <h2>How It Works</h2>
-            <div class="info-card">
-                <strong>Twilio Conversation Relay</strong>
-                When you click "Call", your device dials the Twilio phone number. Twilio handles the speech-to-text and text-to-speech, while our custom server runs the J.A.R.V.I.S. AI brain.
-            </div>
-            <div class="info-card">
-                <strong>What to Ask</strong>
-                Try asking J.A.R.V.I.S. about the US Constitution, the First Amendment, or the Constitution of Haiti. You can even interrupt him to test the barge-in feature!
+        <!-- Left: Video Interface -->
+        <div class="video-panel">
+            <div class="video-container">
+                <div class="no-signal" id="no-signal">Camera Offline. Click "Start Video" to connect.</div>
+                <video id="main-video" autoplay playsinline></video>
+                <video id="local-video" autoplay playsinline muted></video>
             </div>
             
-            <h2>About the Developer</h2>
+            <div class="call-controls">
+                <button class="btn btn-start" onclick="startVideo()">📹 Start Video</button>
+                <button class="btn btn-end" onclick="endCall()" style="display:none;" id="end-btn">🔴 End Call</button>
+            </div>
+        </div>
+
+        <!-- Right: Info & Voice Call -->
+        <div class="info-panel">
+            <h2>Invite Someone</h2>
+            <div class="info-card">
+                <strong>Share this link:</strong>
+                <div class="invite-box">
+                    <input type="text" id="invite-link" readonly value="Loading...">
+                    <button class="btn btn-copy" onclick="copyLink()">Copy</button>
+                </div>
+            </div>
+
+            <h2>Voice Only Call</h2>
+            <div class="info-card">
+                <strong>Prefer to just talk?</strong>
+                Call my direct Twilio Voice Agent by clicking the button below.
+            </div>
+            <a href="tel:+150947385663" class="voice-call-btn">
+                📞 Call (509)-47385663
+            </a>
+
+            <h2>About Developer</h2>
             <div class="info-card">
                 <strong>Gesner Deslandes</strong>
                 Software Developer
-                <br>Phone: (509)-47385663
                 <br>Email: deslandes78@gmail.com
             </div>
         </div>
     </main>
 
     <footer>
-        Built for the <a href="https://twilio.com" target="_blank">Twilio Voice AI Hackathon</a> | 
-        <a href="https://deslandes1.github.io/Let-s-Play-with-Jarvis/" target="_blank">Website</a> | 
-        <a href="https://github.com/deslandes1/jarvis-twilio-voice-agent" target="_blank">GitHub Repo</a>
+        Built for the Twilio Voice AI Hackathon | 
+        <a href="https://deslandes1.github.io/Let-s-Play-with-Jarvis/" target="_blank">Website</a>
     </footer>
 
     <script>
-        // The number is now directly linked in the HTML using the tel: protocol.
-        // This ensures it works perfectly on both mobile and desktop devices.
-        // Phone: +1 (509) 473-85663
+        // --- STATE VARIABLES ---
+        let peer = null;
+        let currentCall = null;
+        let localStream = null;
+        let myPeerId = null;
+
+        // URL Params for Room ID
+        const urlParams = new URLSearchParams(window.location.search);
+        let roomId = urlParams.get('room');
+        
+        // If no room ID, we are the host and generate one
+        const isHost = !roomId;
+        if (isHost) {
+            roomId = 'JARVIS-CALL-' + Math.floor(1000 + Math.random() * 9000);
+            window.history.replaceState(null, null, `?room=${roomId}`);
+        } else {
+            document.querySelector('h1').textContent = 'J.A.R.V.I.S. Guest';
+        }
+
+        // Set Invite Link
+        document.getElementById('invite-link').value = window.location.href;
+
+        // Initialize PeerJS
+        function initPeer() {
+            peer = new Peer(isHost ? roomId : undefined, { debug: 2 });
+
+            peer.on('open', (id) => {
+                myPeerId = id;
+                document.getElementById('status-dot').classList.add('online');
+                document.getElementById('status-text').textContent = isHost ? `Host (Room: ${id})` : `Connected`;
+                
+                // If Guest, connect to Host immediately
+                if (!isHost) {
+                    connectToHost();
+                }
+            });
+
+            peer.on('error', (err) => {
+                console.error(err);
+                document.getElementById('status-text').textContent = 'Connection Error';
+            });
+
+            // Handle incoming calls (Host receives from Guest)
+            peer.on('call', (call) => {
+                call.answer(localStream); // Answer with our video
+                currentCall = call;
+                
+                call.on('stream', (remoteStream) => {
+                    showRemoteVideo(remoteStream);
+                });
+            });
+        }
+
+        // Start Video (Host and Guest both click this)
+        async function startVideo() {
+            try {
+                // Get Camera
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                
+                // Show local preview
+                const localVideo = document.getElementById('local-video');
+                localVideo.srcObject = localStream;
+                localVideo.style.display = 'block';
+                
+                // Hide no-signal text
+                document.getElementById('no-signal').style.display = 'none';
+                document.getElementById('end-btn').style.display = 'block';
+                event.target.style.display = 'none';
+
+                // Init Peer after camera is ready
+                if (!peer) initPeer();
+
+            } catch (err) {
+                alert("Camera access denied. Please allow camera permissions.");
+                console.error(err);
+            }
+        }
+
+        // Guest calls Host
+        function connectToHost() {
+            if (!localStream) {
+                alert("Please click 'Start Video' first.");
+                return;
+            }
+
+            const call = peer.call(roomId, localStream);
+            currentCall = call;
+
+            call.on('stream', (remoteStream) => {
+                showRemoteVideo(remoteStream);
+            });
+        }
+
+        // Display Remote Video
+        function showRemoteVideo(stream) {
+            const mainVideo = document.getElementById('main-video');
+            mainVideo.srcObject = stream;
+            mainVideo.style.display = 'block';
+            document.getElementById('status-text').textContent = 'Connected to Peer';
+        }
+
+        // End Call
+        function endCall() {
+            if (currentCall) currentCall.close();
+            if (localStream) localStream.getTracks().forEach(track => track.stop());
+            if (peer) peer.destroy();
+            window.location.reload();
+        }
+
+        // Copy Invite Link
+        function copyLink() {
+            const input = document.getElementById('invite-link');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value);
+            
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.style.background = 'var(--success)';
+            btn.style.color = '#fff';
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+                btn.style.color = '';
+            }, 2000);
+        }
     </script>
 </body>
 </html>
