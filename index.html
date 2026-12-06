@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. Video & Chat</title>
+    <title>J.A.R.V.I.S. Video, Chat & WhatsApp</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
         :root {
             --primary: #00bcd4;
             --primary-dark: #008ba3;
+            --whatsapp: #25D366;
+            --whatsapp-dark: #128C7E;
             --bg-dark: #0a0a0a;
             --bg-panel: #141414;
             --text-main: #e0e0e0;
@@ -132,6 +134,7 @@
             align-items: center;
             gap: 8px;
             transition: 0.3s;
+            text-decoration: none;
         }
 
         .btn-start { background: var(--success); color: #fff; }
@@ -151,7 +154,7 @@
         }
 
         .chat-header {
-            padding: 15px;
+            padding: 12px 15px;
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
@@ -159,6 +162,23 @@
         }
 
         .chat-header h3 { color: var(--primary); font-size: 16px; text-transform: uppercase; }
+
+        /* WhatsApp Button in Header */
+        .whatsapp-btn {
+            background: var(--whatsapp);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.3s;
+        }
+        .whatsapp-btn:hover { background: var(--whatsapp-dark); }
 
         .chat-messages {
             flex: 1;
@@ -191,13 +211,7 @@
             background: #111;
         }
 
-        .emoji-btn {
-            background: transparent;
-            border: none;
-            font-size: 20px;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
+        .emoji-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; transition: transform 0.2s; }
         .emoji-btn:hover { transform: scale(1.2); }
 
         .chat-input-area {
@@ -229,71 +243,31 @@
         }
 
         .file-upload-label {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 20px;
-            padding: 0 5px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; padding: 0 5px;
         }
         .file-upload-label input { display: none; }
 
         /* Modal for Enlarged Image/Video */
         .media-modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95);
-            justify-content: center;
-            align-items: center;
+            display: none; position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); justify-content: center; align-items: center;
         }
         .media-modal.active { display: flex; }
-        .modal-content {
-            max-width: 90%;
-            max-height: 90%;
-        }
-        .close-modal {
-            position: absolute;
-            top: 20px; right: 30px;
-            font-size: 40px;
-            color: #fff;
-            cursor: pointer;
-        }
+        .modal-content { max-width: 90%; max-height: 90%; }
+        .close-modal { position: absolute; top: 20px; right: 30px; font-size: 40px; color: #fff; cursor: pointer; }
 
-        /* --- RIGHT PANEL: Voice Call --- */
+        /* --- Info Panel --- */
         .info-panel { 
-            flex: 1; 
-            max-width: 400px;
-            background: var(--bg-panel); 
-            border: 1px solid var(--border); 
-            border-radius: 10px; 
-            padding: 20px; 
-            display: flex; 
-            flex-direction: column;
-            gap: 15px;
-            overflow-y: auto;
+            flex: 1; max-width: 400px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; 
+            display: flex; flex-direction: column; gap: 15px; overflow-y: auto;
         }
-        
         .info-panel h2 { font-size: 14px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-        
         .info-card { background: rgba(0,0,0,0.3); border-left: 3px solid var(--primary); padding: 12px; border-radius: 4px; font-size: 13px; line-height: 1.5; color: #ccc;}
-        .info-card strong { color: #fff; display: block; margin-bottom: 5px; }
-
         .invite-box { display: flex; gap: 5px; margin-top: 10px; }
         .invite-box input { flex: 1; padding: 8px; background: #000; border: 1px solid var(--border); color: var(--primary); border-radius: 4px; font-size: 11px; }
-
         .voice-call-btn {
-            display: block;
-            text-align: center;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: #000;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 800;
-            margin-top: 10px;
+            display: block; text-align: center; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #000; text-decoration: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: 800; margin-top: 10px;
         }
 
         footer { text-align: center; padding: 8px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border); background: #000; }
@@ -303,7 +277,7 @@
             main { flex-direction: column; padding: 5px; gap: 5px; }
             .video-panel { min-height: 250px; }
             .chat-panel { max-width: 100%; flex: 1; }
-            .info-panel { max-width: 100%; flex: none; display: none; } /* Hide info panel on mobile to save space */
+            .info-panel { display: none; }
         }
     </style>
 </head>
@@ -336,6 +310,8 @@
         <div class="chat-panel" id="chat-panel" style="display: none;">
             <div class="chat-header">
                 <h3>Live Chat</h3>
+                <!-- WhatsApp Button -->
+                <button class="whatsapp-btn" onclick="openWhatsApp()">💬 WhatsApp</button>
             </div>
             <div class="chat-messages" id="chat-messages"></div>
             
@@ -352,16 +328,16 @@
                     📎
                     <input type="file" id="file-input" accept="image/*,.txt" onchange="handleFileUpload(event)">
                 </label>
-                <input type="text" id="chat-input" placeholder="Type a message or paste YouTube link..." onkeypress="handleChatKeyPress(event)">
+                <input type="text" id="chat-input" placeholder="Type or paste YouTube link..." onkeypress="handleChatKeyPress(event)">
                 <button onclick="sendMessage()">Send</button>
             </div>
         </div>
 
-        <!-- Right: Info Panel (Optional) -->
+        <!-- Right: Info Panel -->
         <div class="info-panel">
             <h2>Invite Others</h2>
             <div class="info-card">
-                <strong>Share this link via WhatsApp/SMS:</strong>
+                <strong>Share this link:</strong>
                 <div class="invite-box">
                     <input type="text" id="invite-link" readonly value="Loading...">
                     <button class="btn btn-copy" onclick="copyLink()" style="padding: 5px 10px; font-size: 12px;">Copy</button>
@@ -383,7 +359,7 @@
         <a href="https://deslandes1.github.io/Let-s-Play-with-Jarvis/" target="_blank">Website</a>
     </footer>
 
-    <!-- Modal for enlarging images/videos -->
+    <!-- Modal for enlarging media -->
     <div class="media-modal" id="media-modal" onclick="closeModal()">
         <span class="close-modal">&times;</span>
         <div id="modal-body" class="modal-content"></div>
@@ -397,8 +373,8 @@
         let isHost = false;
         let roomId = null;
 
-        const activeCalls = {}; // Stores { peerId: callObject }
-        const dataConnections = {}; // Stores { peerId: dataConnection }
+        const activeCalls = {}; 
+        const dataConnections = {}; 
 
         // --- URL PARAMS ---
         const urlParams = new URLSearchParams(window.location.search);
@@ -417,6 +393,23 @@
 
         document.getElementById('invite-link').value = window.location.href;
 
+        // --- WHATSAPP INTEGRATION ---
+        function openWhatsApp() {
+            // 1. Ask for the phone number (must include country code, e.g., 150947385663)
+            const phone = prompt("Enter the phone number with country code (e.g., 150947385663):");
+            if (!phone) return; // User cancelled
+
+            // 2. Ask for the message
+            const message = prompt("Enter the message to send (you can paste YouTube links here):");
+            if (!message) return; // User cancelled
+
+            // 3. Generate the official WhatsApp API link
+            const waUrl = `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+            
+            // 4. Open in a new tab
+            window.open(waUrl, '_blank');
+        }
+
         // --- START VIDEO ---
         async function startVideo() {
             const startBtn = document.getElementById('start-btn');
@@ -427,7 +420,7 @@
                 localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
                 
                 document.getElementById('no-signal').style.display = 'none';
-                document.getElementById('chat-panel').style.display = 'flex'; // Show chat
+                document.getElementById('chat-panel').style.display = 'flex';
                 
                 addVideoToGrid('local', localStream, 'You');
 
@@ -452,24 +445,17 @@
 
             peer.on('open', (id) => {
                 myPeerId = id;
-                
-                if (!isHost) {
-                    // Guest connects to Host
-                    connectToPeer(roomId);
-                }
+                if (!isHost) connectToPeer(roomId);
             });
 
-            // Handle Video Calls
             peer.on('call', (call) => {
                 call.answer(localStream);
                 activeCalls[call.peer] = call;
-                
                 call.on('stream', (remoteStream) => {
                     addVideoToGrid(call.peer, remoteStream, `User ${call.peer.substring(0,4)}`);
                 });
             });
 
-            // Handle Chat Data Connections
             peer.on('connection', (conn) => {
                 setupDataConnection(conn);
             });
@@ -477,15 +463,12 @@
 
         function connectToPeer(peerId) {
             if (!activeCalls[peerId]) {
-                // Call Video
                 const call = peer.call(peerId, localStream);
                 activeCalls[peerId] = call;
                 call.on('stream', (remoteStream) => {
                     addVideoToGrid(peerId, remoteStream, `User ${peerId.substring(0,4)}`);
                 });
             }
-
-            // Connect Chat Data
             if (!dataConnections[peerId]) {
                 const conn = peer.connect(peerId);
                 setupDataConnection(conn);
@@ -541,7 +524,6 @@
                 addChatMessage('You', ytHtml, 'msg-self');
                 broadcastData({ type: 'chat', sender: 'User', message: ytHtml, isHtml: true });
             } else {
-                // Standard Text
                 addChatMessage('You', text, 'msg-self');
                 broadcastData({ type: 'chat', sender: 'User', message: text });
             }
@@ -566,19 +548,12 @@
                     addChatMessage('You', `<img src="${dataUrl}" onclick="openModal('${dataUrl}')">`, 'msg-self');
                     broadcastData({ type: 'file', sender: 'User', fileData: dataUrl });
                 } else {
-                    // For text files
-                    const textContent = e.target.result;
                     addChatMessage('You', `<a href="${dataUrl}" download="${file.name}" style="color:#00bcd4;">📄 ${file.name}</a>`, 'msg-self');
                     broadcastData({ type: 'file', sender: 'User', fileData: dataUrl });
                 }
             };
-            
-            if (file.type.startsWith('image/')) {
-                reader.readAsDataURL(file);
-            } else {
-                reader.readAsDataURL(file);
-            }
-            event.target.value = ''; // Reset input
+            reader.readAsDataURL(file);
+            event.target.value = ''; 
         }
 
         function broadcastData(data) {
