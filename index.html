@@ -102,6 +102,7 @@
             align-items: center;
             gap: 10px;
             z-index: 10;
+            text-decoration: none;
         }
 
         .call-btn:hover {
@@ -176,9 +177,10 @@
                 <rect x="180" y="130" width="20" height="80" rx="10" fill="url(#goldBody)" stroke="#4A2E00" stroke-width="3"/>
             </svg>
 
-            <button class="call-btn" onclick="startCall()">
+            <!-- Call Button (Updated with direct link) -->
+            <a href="tel:+150947385663" class="call-btn">
                 📞 CALL J.A.R.V.I.S.
-            </button>
+            </a>
         </div>
 
         <!-- Right Panel: Instructions & Info -->
@@ -210,14 +212,9 @@
     </footer>
 
     <script>
-        function startCall() {
-            // Replace this number with your actual Twilio phone number
-            const twilioNumber = "+15095550123"; // <-- CHANGE THIS
-            
-            // We use a tel: link to trigger the phone dialer on mobile, 
-            // or prompt to call if on a desktop.
-            window.location.href = `tel:${twilioNumber}`;
-        }
+        // The number is now directly linked in the HTML using the tel: protocol.
+        // This ensures it works perfectly on both mobile and desktop devices.
+        // Phone: +1 (509) 473-85663
     </script>
 </body>
 </html>
